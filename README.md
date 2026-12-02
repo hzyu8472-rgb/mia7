@@ -6,10 +6,13 @@
 
 ```
 mia7/
-├── index.html        ← 页面本体（HTML + CSS + JS 全在这一个文件里）
+├── index.html              ← 页面本体（HTML + CSS + JS 全在这一个文件里）
+├── mia-7th-birthday.ics    ← 日历文件（iPhone 点「Apple Calendar」时打开的就是它）
+├── tools/build-ics.mjs     ← 改了日期后重新生成上面的 .ics
 ├── assets/
-│   ├── hero.jpg      ← 首屏照片（从海报裁出，去掉了海报上的文字）
-│   └── poster.jpg    ← 原始海报（页脚「查看原始海报」弹出的大图）
+│   ├── hero.jpg            ← 首屏照片（从海报裁出，去掉了海报上的文字）
+│   └── poster.jpg          ← 原始海报（页脚「View original poster」弹出的大图）
+├── preview/                ← 截图，不参与部署
 └── README.md
 ```
 
@@ -34,12 +37,24 @@ mia7/
 
 | 操作 | 行为 |
 | --- | --- |
-| Add to Calendar | 弹出选择：**Google Calendar**（浏览器里一键加入）或 **.ics 文件**（iPhone / Mac / Windows / Outlook 通用），事件 10:00–12:00，带提前 1 小时提醒 |
+| Add to Calendar | 弹出选择：**Google Calendar**（浏览器里一键加入）或 **Apple Calendar / Outlook**（下载 / 打开 `mia-7th-birthday.ics`），事件 10:00–12:00，带提前 1 小时提醒 |
 | Open in Google Maps | 新窗口打开 Google Maps 搜索该场馆；**Directions** 直接进公共交通路线 |
 | Copy address / Copy event details | 写入剪贴板，方便粘到 WhatsApp、微信 |
 | Share invite | 支持系统分享面板（手机），否则复制页面链接 |
 
 > .ics 与 Google 日历里的地址都写进了 `LOCATION`，日历 App 里点地点就能直接导航。
+
+### 关于 iPhone 上的「Apple Calendar」
+
+`.ics` 是**真实的静态文件**（`text/calendar`），不是前端临时生成的 blob。原因：iOS Safari 不支持 `blob:` 上的 `download`，点了会毫无反应。现在 iPhone 点这一项会跳转到 `/mia-7th-birthday.ics`，Safari 直接弹出系统的「加入日历」面板；桌面端（Chrome / Safari / Edge）则会下载这个文件再用日历 App 打开。
+
+**改了日期之后一定要跑一次：**
+
+```bash
+node tools/build-ics.mjs
+```
+
+它会从 `index.html` 里的 `CONFIG` 读取时间，重新生成 `mia-7th-birthday.ics`。忘了跑的话，Google 日历链接是对的，但 iPhone 用户拿到的事件还是旧时间。
 
 ## 要改日期 / 地址？
 
