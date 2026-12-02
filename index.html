@@ -447,6 +447,13 @@
       </div>
     </div>
 
+    <figure class="photo">
+      <img src="assets/hero.jpg" width="800" height="1130" alt="Mia wearing round sunglasses and pulling a face, framed by a giant fluffy purple 7" fetchpriority="high" decoding="async">
+      <span class="spark s1" aria-hidden="true"></span>
+      <span class="spark s2" aria-hidden="true"></span>
+      <figcaption class="photo__tag">Mia <em>·</em> 7 Years Old</figcaption>
+    </figure>
+
     <!-- Time & place: the two things that must be readable at a glance -->
     <div class="details">
       <div class="details__col">
@@ -482,14 +489,6 @@
         </div>
       </div>
     </div>
-
-    <figure class="photo">
-      <img src="assets/hero.jpg" width="800" height="1130" alt="Mia wearing round sunglasses and pulling a face, framed by a giant fluffy purple 7" fetchpriority="high" decoding="async">
-      <span class="spark s1" aria-hidden="true"></span>
-      <span class="spark s2" aria-hidden="true"></span>
-      <figcaption class="photo__tag">Mia <em>·</em> 7 Years Old</figcaption>
-    </figure>
-
   </section>
 
   <!-- ============================ RUN OF SHOW ============================ -->
@@ -575,7 +574,7 @@
       <svg class="opt__go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
     </a>
 
-    <a class="opt" id="optIcs" href="#" download="Mia-7th-Birthday.ics">
+    <a class="opt" id="optIcs" href="mia-7th-birthday.ics" type="text/calendar" rel="noopener">
       <span class="opt__ico">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       </span>
@@ -610,6 +609,9 @@
    ⚙️  Change these three times + the address and the whole page follows:
    countdown, Google Calendar link, .ics file, map links, copy text.
    The poster only says "January 31st", so this uses the next one → 2027.
+
+   ⚠️  After changing start/end, also run:  node tools/build-ics.mjs
+       (regenerates mia-7th-birthday.ics — that's the file iPhone users add)
    ===================================================================== */
 const CONFIG = {
   start: '2027-01-31T10:00:00+08:00',   // jump time starts
@@ -652,56 +654,12 @@ gcal.searchParams.set('location', CONFIG.venue + ' - ' + CONFIG.address);
 gcal.searchParams.set('details', CONFIG.desc.join('\n'));
 document.getElementById('optGoogle').href = gcal.toString();
 
-/* ---------- ICS file (UTF-8 safe folding) ---------- */
-function icsEscape(s){
-  return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
-}
-function fold(line){
-  const enc = new TextEncoder();
-  if (enc.encode(line).length <= 73) return line;
-  const out = [];
-  let cur = '', bytes = 0;
-  for (const ch of line){
-    const b = enc.encode(ch).length;
-    const limit = out.length ? 72 : 73;
-    if (bytes + b > limit){ out.push(cur); cur = '', bytes = 0; }
-    cur += ch; bytes += b;
-  }
-  if (cur) out.push(cur);
-  return out.join('\r\n ');
-}
-function buildICS(){
-  const stamp = icsDate(new Date());
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//MIA TURNS 7//Birthday Invitation//EN',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
-    'X-WR-CALNAME:' + icsEscape("Mia's 7th Birthday"),
-    'BEGIN:VEVENT',
-    'UID:mia-turns-7-' + icsDate(START) + '@birthday-invite',
-    'DTSTAMP:' + stamp,
-    'DTSTART:' + icsDate(START),
-    'DTEND:' + icsDate(END),
-    'SUMMARY:' + icsEscape(CONFIG.title),
-    'LOCATION:' + icsEscape(CONFIG.venue + ' - ' + CONFIG.address),
-    'DESCRIPTION:' + icsEscape(CONFIG.desc.join('\n')),
-    'URL:' + mapURL,
-    'STATUS:CONFIRMED',
-    'TRANSP:OPAQUE',
-    'BEGIN:VALARM',
-    'TRIGGER:-PT60M',
-    'ACTION:DISPLAY',
-    'DESCRIPTION:' + icsEscape("Mia's birthday party starts in 1 hour"),
-    'END:VALARM',
-    'END:VEVENT',
-    'END:VCALENDAR'
-  ];
-  return lines.map(fold).join('\r\n') + '\r\n';
-}
-const icsBlob = new Blob([buildICS()], {type:'text/calendar;charset=utf-8'});
-document.getElementById('optIcs').href = URL.createObjectURL(icsBlob);
+/* ---------- .ics: a real file, not a blob (iOS Safari ignores download on blob:) ---------- */
+const optIcs = document.getElementById('optIcs');
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+           || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (isIOS) optIcs.removeAttribute('download');                 // let iOS show its "Add to Calendar" sheet
+else optIcs.setAttribute('download', 'Mia-7th-Birthday.ics');  // desktop: save the file
 
 /* ---------- calendar sheet ---------- */
 const sheet = document.getElementById('sheet');
