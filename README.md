@@ -28,8 +28,8 @@ mia7/
 - **首屏**：`MIA TURNS 7` + 日期（Sunday, January 31, 2027 · Quarry Bay, Hong Kong）+ 照片
 - **时间 / 地点卡（属于首屏，不是单独一栏）**：
   - TIME：巨型 `10:00 AM – 12:00 PM` + “2 hours · Hong Kong time (HKT, UTC+8)”
-  - PLACE：`RYZE HONG KONG` + 完整英文地址 + Directions / Copy address
-- **Run of Show**：10:00–11:00 Jump Time、11:00–12:00 Party Time、12:00 Pick-up
+  - PLACE：`RYZE HONG KONG` + 完整英文地址 + Directions / Waiver
+- **Run of Show**：10:00–11:00 Jump Time（9:50 到 3/F 签到）、11:00–12:00 Party Time（1/F party deck）、12:00 Pick-up（1/F 接）
 - **家长可自行离开** 说明、**倒计时**
 - **底部悬浮操作条**：Add to Calendar / Map —— 页面上**唯一**的两个按钮，始终吸底可见（首屏不再放按钮）
 - 页脚可「View original poster」「Share invite」
@@ -42,7 +42,8 @@ mia7/
 | --- | --- |
 | Add to Calendar | 弹出选择：**Google Calendar**（浏览器里一键加入）或 **Apple Calendar / Outlook**（下载 / 打开 `mia-7th-birthday.ics`），事件 10:00–12:00，带提前 1 小时提醒 |
 | Open in Google Maps | 新窗口打开 Google Maps 搜索该场馆；**Directions** 直接进公共交通路线 |
-| Copy address / Copy event details | 写入剪贴板，方便粘到 WhatsApp、微信 |
+| Waiver | 打开 Ryze 的在线免责声明页（家长需提前为孩子签） |
+| Copy event details | 写入剪贴板（含签到楼层、接娃楼层、waiver 链接），方便粘到 WhatsApp、微信 |
 | Share invite | 支持系统分享面板（手机），否则复制页面链接 |
 
 > .ics 与 Google 日历里的地址都写进了 `LOCATION`，日历 App 里点地点就能直接导航。
@@ -58,6 +59,19 @@ node tools/build-ics.mjs
 ```
 
 它会从 `index.html` 里的 `CONFIG` 读取时间，重新生成 `mia-7th-birthday.ics`。忘了跑的话，Google 日历链接是对的，但 iPhone 用户拿到的事件还是旧时间。
+
+## 场地流程（来自 Ryze 确认邮件，文案按此写）
+
+| 事项 | 事实 |
+| --- | --- |
+| 签到 | **3/F front desk**，建议 **9:50** 到（蹦床 10:00 开始，迟到不补时） |
+| 蹦床 | 10:00–11:00，3/F 主场地（**不是包场**） |
+| 派对 | 11:00–12:00，**1/F party deck**（座位有限，陪同家长位置不多） |
+| 接娃 | **1/F**，12:00 |
+| Waiver | 所有入场者（含陪同家长）都要签；18 岁以下由家长代签；线上签一年有效 → 页面上的 `Waiver` 按钮指向 `https://haveablast.roller.app/s/f4qvjgonv` |
+| 袜子 | 派对含每人一双 Ryze 防滑袜 |
+
+> 改这些文案时，`index.html` 里 Run of Show、drop-off 提示、`CONFIG.desc`（日历事件描述）、以及弹层里的「Copy event details」是 4 个地方，要一起改。改完 `CONFIG.desc` 记得跑 `node tools/build-ics.mjs`。
 
 ## 分享出去的链接预览（WhatsApp / iMessage）
 
