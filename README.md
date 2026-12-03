@@ -8,9 +8,12 @@
 mia7/
 ├── index.html              ← 页面本体（HTML + CSS + JS 全在这一个文件里）
 ├── mia-7th-birthday.ics    ← 日历文件（iPhone 点「Apple Calendar」时打开的就是它）
-├── tools/build-ics.mjs     ← 改了日期后重新生成上面的 .ics
+├── tools/
+│   ├── build-ics.mjs       ← 改了日期后重新生成上面的 .ics
+│   └── share-card.html     ← 分享缩略图的源文件（1200×630）
 ├── assets/
 │   ├── hero.jpg            ← 首屏照片（从海报裁出，去掉了海报上的文字）
+│   ├── share.jpg           ← 分享缩略图 1200×630（WhatsApp / iMessage 预览用）
 │   └── poster.jpg          ← 原始海报（页脚「View original poster」弹出的大图）
 ├── preview/                ← 截图，不参与部署
 └── README.md
@@ -22,13 +25,13 @@ mia7/
 
 全英文。整页只有三段：**首屏（含时间/地点）→ Run of Show → 页脚**，没有任何重复的信息块。
 
-- **首屏**：`MIA TURNS 7` + 日期（Sunday, January 31, 2027 · Quarry Bay, Hong Kong）+ 两个主按钮
+- **首屏**：`MIA TURNS 7` + 日期（Sunday, January 31, 2027 · Quarry Bay, Hong Kong）+ 照片
 - **时间 / 地点卡（属于首屏，不是单独一栏）**：
   - TIME：巨型 `10:00 AM – 12:00 PM` + “2 hours · Hong Kong time (HKT, UTC+8)”
   - PLACE：`RYZE HONG KONG` + 完整英文地址 + Directions / Copy address
 - **Run of Show**：10:00–11:00 Jump Time、11:00–12:00 Party Time、12:00 Pick-up
 - **家长可自行离开** 说明、**倒计时**
-- **底部悬浮操作条**：Add to Calendar / Map，任何位置都能一键操作
+- **底部悬浮操作条**：Add to Calendar / Map —— 页面上**唯一**的两个按钮，始终吸底可见（首屏不再放按钮）
 - 页脚可「View original poster」「Share invite」
 
 > 原来那张独立的 When & Where 两张卡片已删除（和首屏重复），时间地点直接并入首屏；Run of Show 只写当天流程，不重复时间区间。
@@ -55,6 +58,20 @@ node tools/build-ics.mjs
 ```
 
 它会从 `index.html` 里的 `CONFIG` 读取时间，重新生成 `mia-7th-birthday.ics`。忘了跑的话，Google 日历链接是对的，但 iPhone 用户拿到的事件还是旧时间。
+
+## 分享出去的链接预览（WhatsApp / iMessage）
+
+页面 head 里写了完整的 Open Graph 标签，缩略图用 `assets/share.jpg`（1200×630，82KB）：
+
+- 标题：`MIA TURNS 7 🎂 Birthday Invitation`
+- 描述：`Sunday, January 31 · 10:00 AM – 12:00 PM · RYZE Hong Kong, Quarry Bay. Tap to add it to your calendar.`
+- 图：紫色星空 + Mia 照片 + 时间地点的信息卡
+
+要改这张图：编辑 `tools/share-card.html`，用浏览器打开后截 1200×630，或直接替换 `assets/share.jpg`（**必须 1200×630**，否则预览会被裁切）。
+
+> ⚠️ OG 里的地址是**绝对 URL**，写死了 `https://hzyu8472-rgb.github.io/mia7/`。以后换域名要一起改。
+>
+> ⚠️ WhatsApp 会缓存链接预览（按 URL 缓存，几天到两周）。改完图后再发同一个链接，可能还是旧预览。解法：分享时在链接后加个参数，例如 `https://hzyu8472-rgb.github.io/mia7/?v=2`，会立刻重新抓取。
 
 ## 要改日期 / 地址？
 
